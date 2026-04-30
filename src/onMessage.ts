@@ -1,6 +1,6 @@
 import type { Telegraf, Context } from "telegraf";
 import { GenerateContentGoogleGemini } from "./lib/llm/generateContentGemini.js";
-import { loadInteractionID, saveInteractionID } from "./lib/llm/interactionIDLoader.js";
+import { loadInteractionID, saveInteractionID, acquireInteractionLock, unlockInteractionLock } from "./lib/llm/interactionIDLoader.js";
 
 export function register(bot: Telegraf<Context>) {
   bot.on("message", async (ctx) => {
@@ -10,23 +10,35 @@ export function register(bot: Telegraf<Context>) {
       return;
     }
 
-    let currentInteractionID = await loadInteractionID(ctx.from.id.toString());
+    const userId = ctx.from.id.toString();
+    const locked = await acquireInteractionLock(userId);
 
-    const response = await GenerateContentGoogleGemini(
-      "gemini-3-flash-preview",
-      messageText,
-      currentInteractionID ?? undefined
-    );
-
-    // Save the new interaction ID for the user
-    if (response.interactionID) {
-      await saveInteractionID(ctx.from.id.toString(), response.interactionID);
+    if (!locked) {
+      console.warn(`User ${userId} has another ongoing interaction. Ignoring this message.`);
+      return;
     }
 
-    for (const output of response.modelOutputs) {
-      if (output.type === "text" && output.text) {
-        await ctx.reply(output.text);
-      } 
+    try {
+      let currentInteractionID = await loadInteractionID(userId);
+
+      const response = await GenerateContentGoogleGemini(
+        "gemini-3-flash-preview",
+        messageText,
+        currentInteractionID ?? undefined
+      );
+
+      // Save the new interaction ID for the user
+      if (response.interactionID) {
+        await saveInteractionID(userId, response.interactionID);
+      }
+
+      for (const output of response.modelOutputs) {
+        if (output.type === "text" && output.text) {
+          await ctx.reply(output.text);
+        } 
+      }
+    } finally {
+      await unlockInteractionLock(userId);
     }
   });
 }
