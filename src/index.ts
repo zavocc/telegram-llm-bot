@@ -4,6 +4,8 @@ import { dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import fg from "fast-glob";
 
+// Main events
+import { register as registerOnMessage } from "./onmessage.js";
 
 // load
 config();
@@ -38,6 +40,10 @@ for (const file of modFiles) {
   
   await mod.register(bot);
 }
+
+// We only register on message and other register functions outside commands/ folder, the commands takes precedence over the on message event
+registerOnMessage(bot);
+
 
 // TODO: import and register commands here
 bot.launch();
