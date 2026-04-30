@@ -1,14 +1,13 @@
+import "./envLoader.js"; 
+
 import { Telegraf } from "telegraf";
-import { config } from "dotenv";
 import { dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import fg from "fast-glob";
 
 // Main events
-import { register as registerOnMessage } from "./onmessage.js";
+import { register as registerOnMessage } from "./onMessage.js";
 
-// load
-config();
 
 // check
 if (!process.env.BOT_TOKEN) {
@@ -44,6 +43,14 @@ for (const file of modFiles) {
 // We only register on message and other register functions outside commands/ folder, the commands takes precedence over the on message event
 registerOnMessage(bot);
 
+// Catch unhandled rejections and exceptions
+bot.catch((err, ctx) => {
+  console.error(`Error while handling update ${ctx.update.update_id}:`, err);
+});
 
 // TODO: import and register commands here
 bot.launch();
+
+// Enable graceful stop
+process.once('SIGINT', () => bot.stop('SIGINT'))
+process.once('SIGTERM', () => bot.stop('SIGTERM'))
