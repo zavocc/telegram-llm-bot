@@ -44,8 +44,9 @@ for (const file of modFiles) {
 registerOnMessage(bot);
 
 // Catch unhandled rejections and exceptions
-bot.catch((err, ctx) => {
+bot.catch(async (err, ctx) => {
   console.error(`Error while handling update ${ctx.update.update_id}:`, err);
+  await ctx.reply("Sorry, something went wrong while processing your request.");
 });
 
 // TODO: import and register commands here
