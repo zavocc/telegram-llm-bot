@@ -1,0 +1,42 @@
+import { Telegraf } from "telegraf";
+import { config } from "dotenv";
+import fg from "fast-glob";
+import { dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+// load
+config();
+
+// check
+if (!process.env.BOT_TOKEN) {
+  throw new Error("BOT_TOKEN is not defined in environment variables");
+}
+
+// types
+type BotModuleRegistration = {
+  register: (bot: Telegraf) => void | Promise<void>;
+}
+const bot = new Telegraf(process.env.BOT_TOKEN);
+
+// file search
+const currentDir = dirname(fileURLToPath(import.meta.url));
+const commandDir = "commands/**/*.{ts,js}";
+const modFiles = await fg(commandDir, {
+  cwd: currentDir,
+  absolute: true,
+  ignore: ["**/*.d.ts"]
+});
+
+// Import modules
+for (const file of modFiles) {
+  const mod = (await import(pathToFileURL(file).href)) as Partial<BotModuleRegistration>;
+
+  if (typeof mod.register !== "function") {
+    throw new Error(`Module ${file} must have register(bot: Telegraf) function`);
+  }
+  
+  await mod.register(bot);
+}
+
+// TODO: import and register commands here
+bot.launch();

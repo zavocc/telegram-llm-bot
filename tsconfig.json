@@ -1,0 +1,12 @@
+{
+    "compilerOptions": {
+        "strict": true,
+        "moduleResolution": "nodenext",
+        "module": "nodenext",
+        "target": "es2022",
+        "rootDir": "./src",
+        "outDir": "./dist",
+        "allowJs": true,
+    },
+    "include": ["src"]
+}
