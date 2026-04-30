@@ -24,6 +24,7 @@ export function register(bot: Telegraf<Context>) {
       const photo = ctx.message.photo.at(-1)!;
 
       // Handle photo albums by collecting all photos with the same media_group_id
+      // Because the albums are treated as single message of photos each, we check if the image is part of the group then aggregate it into global photoAlbums cache
       if ("media_group_id" in ctx.message && ctx.message.media_group_id) {
         const album = await collectPhotoAlbum({
           chatId: ctx.chat.id,

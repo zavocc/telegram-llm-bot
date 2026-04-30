@@ -23,7 +23,7 @@ export async function collectPhotoAlbum(params: {
   if (existingAlbum) {
     existingAlbum.photos.push({ messageId: params.messageId, fileId: params.fileId });
     if (params.caption) existingAlbum.caption = params.caption;
-    return;
+    return; // Return so the next message can continue this check
   }
 
   const album = {
