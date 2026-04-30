@@ -1,8 +1,9 @@
 import { Telegraf } from "telegraf";
 import { config } from "dotenv";
-import fg from "fast-glob";
 import { dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import fg from "fast-glob";
+
 
 // load
 config();
